@@ -1,10 +1,12 @@
 # Watchdog for Scala
 
+[![GitHub v0.1.0](https://img.shields.io/badge/GitHub-v0.1.0-24292f)](https://github.com/watchdogio/watchdog-scala/releases/tag/v0.1.0)
+
 A Scala 2.13 client with immutable properties and nonblocking Futures backed by the JDK HTTP client.
 
 ## Install
 
-Version 0.1.0 is in preparation. The registry commands below apply after publication. For local testing, see [Development](#development).
+[Download the v0.1.0 source](https://github.com/watchdogio/watchdog-scala/archive/refs/tags/v0.1.0.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-scala/releases/tag/v0.1.0).
 
 Use Scala 2.13.18 with JDK 17+. In `build.sbt` add the dependency below. The double percent selects the matching binary suffix.
 
