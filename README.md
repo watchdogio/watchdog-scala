@@ -1,12 +1,12 @@
 # Watchdog for Scala
 
-[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-scala/releases/tag/v0.1.1)
+[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-scala/releases/tag/v0.1.1) [![Maven Central pending](https://img.shields.io/badge/Maven%20Central-pending-966100)](#install)
 
 A Scala 2.13 client with immutable properties and nonblocking Futures backed by the JDK HTTP client.
 
 ## Install
 
-[Download the v0.1.1 source](https://github.com/watchdogio/watchdog-scala/archive/refs/tags/v0.1.1.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-scala/releases/tag/v0.1.1).
+Maven Central publication is pending. [Download the v0.1.1 source](https://github.com/watchdogio/watchdog-scala/archive/refs/tags/v0.1.1.zip), extract it and run `mvn install` in the extracted directory with Maven 3.9 and JDK 17. Add `resolvers += Resolver.mavenLocal` to `build.sbt` so sbt can resolve the local artifact.
 
 Use Scala 2.13.18 with JDK 17+. In `build.sbt` add the dependency below. The double percent selects the matching binary suffix.
 
