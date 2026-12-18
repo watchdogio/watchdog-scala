@@ -1,38 +1,57 @@
 # Watchdog for Scala
 
-Send a screen view or a custom action to your [Watchdog](https://watchdog.io) site. Each call submits one event and returns the HTTP status. Run the example only after consent and replace the sample values with your public site ID and your own HTTPS endpoint.
+A Scala 2.13 client with immutable properties and nonblocking Futures backed by the JDK HTTP client.
 
-## Set up
+## Install
 
-Use Scala 2.13.16+ with JDK 17+. Copy `Watchdog.scala` to src/main/scala and add `libraryDependencies += "org.json" % "json" % "20250517"` to build.sbt.
+Version 0.1.0 is in preparation. The registry commands below apply after publication. For local testing, see [Development](#development).
 
-Configure [POST /insights](https://watchdog.io/docs/first-party#wire-contract-for-any-server) on your server. Keep the proxy key there. Use a fixed URL from trusted configuration. A native client typically sends no Origin header. For strict websites use a separate app site with relaxed origins. Never invent an Origin.
+Use Scala 2.13.18 with JDK 17+. In `build.sbt` add the dependency below. The double percent selects the matching binary suffix.
 
-## Record an event
+```scala
+libraryDependencies += "io.watchdog" %% "watchdog-scala" % "0.1.0"
+```
+
+The Maven artifact ID is `watchdog-scala_2.13`.
+
+## Record a view and an action
+
+Use your public site ID and your own [first-party HTTPS endpoint](https://watchdog.io/docs/first-party#wire-contract-for-any-server). Keep the proxy key on the server. Run these calls only after consent.
 
 ```scala
 import io.watchdog.Watchdog
+import scala.concurrent.{ExecutionContext, Future}
 
-val status = Watchdog.send("https://example.org/insights", "wd_YOUR_SITE_ID",
-                           "SortChanged", "/catalog", Map("sort" -> "price"))
+final class Catalog(implicit ec: ExecutionContext) {
+  private val client = Watchdog("https://example.org/insights", "wd_YOUR_SITE_ID")
+
+  def visible(): Future[Int] = client.pageview("/catalog")
+
+  def onSort(): Future[Int] =
+    client.track("SortChanged", "/catalog", Map("sort" -> "price"))
+}
 ```
 
-The call blocks. Use a worker thread. Handle validation and I/O failures at the application boundary.
+Pass your framework’s execution context. In Play, return the future to the action or compose it with `map` and `flatMap`. Validation can throw `IllegalArgumentException` before a future is returned. A transport failure fails the future. Handle these separately from non-202 HTTP statuses.
 
-Use `pageview` once per visible screen change. An action like `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths without queries, fragments, user IDs or search terms. Keep labels and properties free of personal data. Watchdog stores them in your archive.
+For a worker or standalone tool, `client.send("SortChanged", "/catalog")` blocks until the response arrives. `Watchdog.send(endpoint, site, name, path)` is still available.
 
-## Check delivery
+## What gets counted
 
-| Result | Meaning |
+Send one `pageview` per visible screen change. A custom action such as `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths like `/catalog` without queries, fragments or customer IDs. Properties are stored in your archive. Leave personal information out.
+
+Names must be nonblank and fit in 80 UTF-8 bytes. Paths start with `/` and fit in 1,024 bytes. Serialized properties have a 2,048-byte limit. The entire request must fit in 32,768 bytes.
+
+| Result | How to handle it |
 | --- | --- |
-| 202 | Accepted. Look for the path or action in Real-time. |
-| 204 | Discarded. Do not retry. |
-| 400 or 413 | Check JSON, UTF-8 byte limits and field names. |
-| 403 or 404 | Check site, route, server key and origin settings. |
-| Other status or network failure | Delivery is unconfirmed. Avoid automatic retries to prevent duplicates. |
+| 202 | Accepted. Check the screen or action in Real-time. |
+| 204 | Dropped. Do not retry. |
+| 400 or 413 | Check field names, types and UTF-8 sizes. |
+| 403 or 404 | Check your site ID, proxy route, key and origin policy. |
+| Other status or transport failure | Delivery is uncertain. Replaying the event can double count it. |
 
-The [collection guide](https://watchdog.io/docs/native-apps) covers the wire format. These calls represent the device sending them. A backend sending requests on behalf of visitors must follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution.
+Requests describe the device making the call. Native apps usually omit `Origin`. For strict websites, use a separate app site with relaxed origins. Never fabricate an origin. For server-side forwarding, follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution. See the [collection guide](https://watchdog.io/docs/native-apps) for the wire format.
 
-## Test locally
+## Development
 
-With org.json on the classpath, run `scalac -cp "$JSON_JAR" *.scala` then `scala -cp ".:$JSON_JAR" io.watchdog.Test`.
+Run `mvn clean verify` with Maven 3.9 and JDK 17. The build runs the offline tests and creates binary, sources and API documentation JARs.
